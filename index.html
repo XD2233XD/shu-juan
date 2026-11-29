@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>书涓 · 校园二手图书公益流转</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" onclick="show('home');return false;">
+    <span class="brand-mark">书</span>
+    <span class="brand-name">书涓<small>让好书继续流动</small></span>
+  </a>
+  <nav id="mainNav">
+    <a href="#home" onclick="show('home');return false;">首页</a>
+    <a href="#publish" onclick="show('publish');return false;">我要转书</a>
+    <a href="#request" onclick="show('request');return false;">我要求书</a>
+    <a href="#impact" onclick="show('impact');return false;">公益成果</a>
+    <a href="#buddy" onclick="show('buddy');return false;">同学搭子</a>
+    <a href="#auth" onclick="show('auth');return false;">身份绑定</a>
+    <a href="#me" onclick="show('me');return false;">我的</a>
+    <a href="#notice" onclick="show('notice');return false;">用户须知</a>
+  </nav>
+  <button class="user-chip" onclick="show('me');return false;">👤 <span id="topUser">同学</span></button>
+  <button class="menu-btn" id="menuBtn" aria-label="菜单" onclick="toggleMenu()">☰</button>
+</header>
+
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-tag">AI青年行 · 高校好事计划参赛作品</div>
+      <h1>一本旧书，<br>两次<span class="hl">好事</span>。</h1>
+      <p>把看过的好书交给下一个需要的人——省钱、环保，还能看见你的书帮到了谁。<br>也可以发布求购，让有书的同学主动来帮你。</p>
+      <div class="hero-btns">
+        <button class="btn primary" onclick="show('publish')">📚 我要转书</button>
+        <button class="btn ghost" onclick="show('request')">🔎 我要求书</button>
+      </div>
+      <div class="hero-stats" id="heroStats">正在加载公益数据…</div>
+    </div>
+    <div class="hero-art">
+      <div class="book-stack"><span>📗</span><span>📘</span><span>📙</span><span>📕</span></div>
+      <div class="hero-note">每一本被接走的书<br>都少一份浪费，多一份传递 ✨</div>
+    </div>
+  </div>
+
+  <div class="zone-tabs" id="zoneTabs">
+    <button class="zone-tab active" data-tab="books" onclick="switchTab('books')">📚 流转书市</button>
+    <button class="zone-tab" data-tab="requests" onclick="switchTab('requests')">🔎 求购广场</button>
+  </div>
+
+  <div id="tabBooks">
+    <div class="section-head">
+      <h2>📖 正在流转的好书</h2>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="搜书名 / 课程 / 标签…" oninput="loadBooks()">
+        <select id="catSelect" onchange="loadBooks()">
+          <option>全部</option><option>试卷</option><option>二手课本</option><option>笔记</option><option>电子书</option><option>其他</option>
+        </select>
+        <select id="sortSelect" onchange="loadBooks()">
+          <option value="new">最新发布</option><option value="price">价格最低</option>
+        </select>
+      </div>
+    </div>
+    <div id="bookGrid" class="grid"><div class="loading">加载中…</div></div>
+  </div>
+
+  <div id="tabRequests" style="display:none">
+    <div class="section-head">
+      <h2>🔎 大家在找的书</h2>
+      <div class="filters">
+        <input id="reqSearch" type="search" placeholder="搜书名 / 课程…" oninput="loadRequests()">
+        <select id="reqCat" onchange="loadRequests()">
+          <option>全部</option><option>试卷</option><option>二手课本</option><option>笔记</option><option>电子书</option><option>其他</option>
+        </select>
+      </div>
+    </div>
+    <div id="reqGrid" class="grid"><div class="loading">加载中…</div></div>
+  </div>
+</section>
+
+<section id="publish" class="page">
+  <div class="form-wrap">
+    <div class="form-intro">
+      <h1>📚 让书继续发光</h1>
+      <p>选好分区填几项信息就能发布。转出一本书，<b>爱心值 +5</b>；被同学接走后，<b>再 +10</b>。</p>
+      <div class="tips">
+        <div>📝 <b>试卷</b>：期末试卷、考研真题、复习卷（请确认可自由分享）</div>
+        <div>📗 <b>二手课本</b>：用过的教材、教辅，校内自提</div>
+        <div>✍️ <b>笔记</b>：自己整理的笔记/讲义，公益分享，价格固定 0</div>
+        <div>💡 <b>电子书</b>：公版书 / 自有笔记 / 合法授权资料，公益分享</div>
+        <div>📦 <b>其他</b>：其他可流转的学习资料</div>
+      </div>
+      <p class="muted" style="margin-top:16px">📌 电子书区仅限合法内容，详见 <a href="#notice" onclick="show('notice');return false;" style="color:var(--green);text-decoration:underline">用户须知</a>。</p>
+    </div>
+    <form id="bookForm" class="card form-card" onsubmit="submitBook(event)">
+      <label>分区 *<select name="category" id="pubCat" onchange="onPubCatChange()">
+        <option>二手课本</option><option>试卷</option><option>笔记</option><option>电子书</option><option>其他</option>
+      </select></label>
+      <label>书名 *<input name="title" required maxlength="60" placeholder="如：材料科学基础"></label>
+      <div class="row">
+        <label>作者<input name="author" maxlength="40" placeholder="选填"></label>
+        <label>二级分类（学科/用途）<input name="sub_category" maxlength="20" placeholder="如：高数 / 考研英语"></label>
+      </div>
+      <div class="row">
+        <label>新旧程度<select name="condition">
+          <option>全新</option><option>九成新</option><option>八成新</option><option>七成新</option>
+        </select></label>
+        <label id="priceLabel">价格（元）<input name="price" type="number" min="0" step="1" value="10"></label>
+      </div>
+      <div class="row" id="pickupRow">
+        <label>自提地点<input name="pickup" maxlength="40" value="校内自提"></label>
+        <label>封面 emoji<input name="cover" maxlength="4" value="📗" placeholder="📗 📘 📙"></label>
+      </div>
+      <p id="ebookTip" class="ebook-tip" style="display:none">💡 电子书 / 笔记区为公益分享区：只分享公版书、你自己整理的笔记或已获授权的资料，价格固定为 0，不涉交易。请填写合法来源外链并勾选版权承诺。详见用户须知。</p>
+      <label id="sourceUrlLabel" style="display:none">合法来源外链 *<input name="source_url" id="sourceUrl" type="url" placeholder="如：https://www.gutenberg.org/ebooks/...（公版书/授权来源）"></label>
+      <label class="copyright-agree" id="copyrightRow" style="display:none"><input type="checkbox" name="copyright_ok" id="copyrightOk" style="width:auto;display:inline-block;margin:0 6px 0 0">我承诺所分享内容为公版书 / 本人原创笔记 / 已获授权资料，不侵犯他人版权 *</label>
+      <label>标签（逗号分隔）<input name="tags" placeholder="考研, 划重点, 新生"></label>
+      <label>联系方式<input name="contact" maxlength="60" placeholder="QQ / 微信（演示请用假信息）"></label>
+      <label>你的昵称<input name="owner" maxlength="20" placeholder="如：学长A"></label>
+      <label>一句话介绍<textarea name="desc" maxlength="300" rows="3" placeholder="书况、笔记、为什么转…"></textarea></label>
+      <button class="btn primary block" type="submit">发布，让好事发生 🚀</button>
+      <p class="form-msg" id="formMsg"></p>
+    </form>
+  </div>
+</section>
+
+<section id="request" class="page">
+  <div class="form-wrap">
+    <div class="form-intro">
+      <h1>🔎 说出你想找的书</h1>
+      <p>找不到需要的教材？发布求购，让有书的同学主动来帮你——这也是一次「利他」的好事。</p>
+      <div class="tips">
+        <div>🤝 <b>撮合</b>：有书的同学点「我来满足」，双方直接联系</div>
+        <div>💛 <b>回馈</b>：帮你满足的人 <b>爱心值 +5</b></div>
+        <div>📚 <b>双向</b>：转书与求书，让好书真正流动起来</div>
+      </div>
+    </div>
+    <form id="reqForm" class="card form-card" onsubmit="submitRequest(event)">
+      <label>分区<select name="category">
+        <option>二手课本</option><option>试卷</option><option>笔记</option><option>电子书</option><option>其他</option>
+      </select></label>
+      <label>想找的书 *<input name="title" required maxlength="60" placeholder="如：高等数学 上册"></label>
+      <div class="row">
+        <label>相关课程<input name="course" maxlength="40" placeholder="选填"></label>
+        <label>你的昵称<input name="user" maxlength="20" placeholder="如：学弟H"></label>
+      </div>
+      <label>补充说明<textarea name="note" maxlength="200" rows="3" placeholder="如：希望八成新以上，长清校区自提"></textarea></label>
+      <label>联系方式<input name="contact" maxlength="60" placeholder="QQ / 微信（演示请用假信息）"></label>
+      <button class="btn primary block" type="submit">发布求购 🔎</button>
+      <p class="form-msg" id="reqMsg"></p>
+    </form>
+  </div>
+</section>
+
+<section id="detail" class="page"><div id="detailBody"></div></section>
+
+<section id="impact" class="page">
+  <div class="impact-wrap">
+    <div class="impact-hero">
+      <div class="hero-tag">公益成果 · 看得见的好事</div>
+      <h1>你的每一次传递，都在改变什么</h1>
+      <p>这里不是冷冰冰的交易数据，而是一本本书被重新需要的故事。</p>
+    </div>
+    <div class="stat-grid" id="impactStats"></div>
+    <div class="impact-story card">
+      <h2>💛 善意的循环</h2>
+      <div class="flow">
+        <div class="flow-step"><b>1. 转出/求购</b><span>发布闲置书或说出需求</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b>2. 接住/满足</b><span>同学接手或帮你找到</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b>3. 反馈</b><span>留下感谢，看到帮到了谁</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b>4. 再传</b><span>书继续流动，善意不停止</span></div>
+      </div>
+    </div>
+    <div class="ranking card">
+      <h2>🏆 校园爱心榜</h2>
+      <p class="muted">每一分爱心值，都来自一次真实的分享与传递</p>
+      <div id="rankingList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="me" class="page">
+  <div class="me-wrap">
+    <div class="me-head card">
+      <div class="avatar">👤</div>
+      <div>
+        <h2 id="meName">同学</h2>
+        <p class="muted" id="meBadge">爱心新手</p>
+      </div>
+      <div class="me-kindness"><b id="meKindness">0</b><span>爱心值</span></div>
+    </div>
+    <div class="me-input card">
+      <label>输入你的昵称查看记录<input id="meNameInput" placeholder="如：学长A" onkeydown="if(event.key==='Enter')loadMe()"></label>
+      <button class="btn primary" onclick="loadMe()">查看我的记录</button>
+    </div>
+    <div class="me-cols">
+      <div class="card"><h3>📤 我发布的书</h3><div id="mineList"></div></div>
+      <div class="card"><h3>🎁 我接到的书</h3><div id="receivedList"></div></div>
+      <div class="card"><h3>🔎 我的求购</h3><div id="myReqList"></div></div>
+      <div class="card"><h3>🤝 我满足的求购</h3><div id="myFulfillList"></div></div>
+      <div class="card"><h3>📥 我的下载</h3><div id="myDownloadsList"></div></div>
+      <div class="card"><h3>👯 我的搭子</h3><div id="myBuddiesList"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="buddy" class="page">
+  <div class="notice-wrap card" style="max-width:860px">
+    <h1>🤝 同学搭子</h1>
+    <p class="muted">看到心动的书，约上转书人线下一起看、一起学。发起搭子后由转书人确认，双方公益爱心值 +3。</p>
+    <div class="section-head" style="margin-top:14px">
+      <h2>全部搭子申请</h2>
+      <div class="filters">
+        <select id="buddyBookFilter" onchange="loadBuddies()"><option value="">全部书目</option></select>
+      </div>
+    </div>
+    <div id="buddyList" class="buddy-list"><div class="loading">加载中…</div></div>
+    <p class="muted" style="margin-top:16px">⚠️ 线下见面请选择校园等公共场所，注意人身与财产安全。</p>
+  </div>
+</section>
+
+<section id="auth" class="page">
+  <div class="notice-wrap card" style="max-width:560px">
+    <h1>🔐 身份绑定</h1>
+    <p class="muted">绑定学号后即可发布、接书、满足求购、下载笔记、找同学搭子。<b>学号仅保存在本机浏览器（localStorage），用于演示，不上传服务器、不对外公开。</b></p>
+    <div class="me-input card" style="display:block;margin-top:16px">
+      <label>学号 *<input id="authStudentId" maxlength="20" placeholder="仅字母或数字，≤20 位"></label>
+      <label>昵称 *<input id="authNickname" maxlength="20" placeholder="如：学长A"></label>
+      <button class="btn primary block" onclick="bindAuth()">确认绑定 🔐</button>
+    </div>
+    <p class="form-msg" id="authMsg"></p>
+    <div id="authMe" class="muted" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="notice" class="page">
+  <div class="notice-wrap card">
+    <h1>📋 用户须知</h1>
+    <p class="muted">使用书涓前请阅读以下内容。本平台为公益参赛演示作品。</p>
+
+    <h2>一、平台定位</h2>
+    <p>书涓是「AI青年行·2026高校好事计划」参赛作品，定位为<b>真实可体验的公益产品</b>，不做商业运营、不接入支付、不长期运维。所有演示数据均为虚构，联系方式为假信息，请勿当真。</p>
+
+    <h2>二、五类分区说明</h2>
+    <ul>
+      <li><b>试卷</b>：期末试卷、考研真题、复习卷等，请确认你有权自由分享。</li>
+      <li><b>二手课本</b>：用过的教材与教辅，鼓励校内自提。</li>
+      <li><b>笔记</b>：<b>公益分享区</b>，你自己原创整理的笔记/讲义；<b>价格固定为 0</b>，需填写合法来源外链并勾选版权承诺。</li>
+      <li><b>电子书</b>：<b>公益分享区</b>，仅限公版书、你自己整理的笔记、或已获授权的资料；<b>价格固定为 0</b>，不涉及任何交易，需填写合法来源外链并勾选版权承诺。</li>
+      <li><b>其他</b>：其他可流转的学习资料。</li>
+    </ul>
+
+    <h2>三、版权与合法分享要求（重要）</h2>
+    <ul>
+      <li>电子书区<b>只分享</b>：① 版权已进入公有领域的作品（公版书）；② 你自己原创整理、拥有著作权的笔记/资料；③ 已获得权利人明确授权可分享的资料。</li>
+      <li><b>严禁上传</b>：受版权保护的出版物扫描件、盗版电子书、破解教材、他人付费课程资料，以及任何侵犯知识产权的内容。</li>
+      <li>试卷区分享前请确认试卷不构成未公开的试题或违反所在学校/机构规定。</li>
+      <li>作品坚持原创，不侵犯他人知识产权；发现侵权内容请及时反馈，我们将移除。</li>
+    </ul>
+
+    <h2>四、笔记 / 电子书下载加分规则</h2>
+    <ul>
+      <li>笔记、电子书为公益分享区，价格固定为 0；可通过详情页的下载按钮获取合法来源外链指引。</li>
+      <li>每下载一份笔记 / 电子书，下载者<b>爱心值 +2</b>；同一本书同一个人<b>只计一次</b>，重复下载不重复加分。</li>
+      <li>请通过正规来源获取资料，尊重原作者版权，勿用于任何商业用途。</li>
+    </ul>
+
+    <h2>五、身份绑定说明</h2>
+    <ul>
+      <li>首次使用请在「身份绑定」页填写学号与昵称完成绑定，之后才能发布、接书、满足求购、下载笔记、找同学搭子。</li>
+      <li><b>学号仅保存在本机浏览器（localStorage），用于演示标识身份，不上传服务器、不对外公开。</b>请放心填写，或按演示要求使用虚构学号。</li>
+    </ul>
+
+    <h2>六、找同学搭子 · 线下安全提示</h2>
+    <ul>
+      <li>发起搭子后由转书人确认，双方公益爱心值 +3；搭子记录可在「同学搭子」页查看，也可按书筛选。</li>
+      <li>线下见面<b>务必选择校园等公共场所</b>，提前核实对方身份，注意人身与财产安全，避免夜间单独会面。</li>
+    </ul>
+
+    <h2>七、公益与合规红线</h2>
+    <ul>
+      <li>本平台<b>不涉及真实交易、支付、募捐或商业推广</b>；所有价格为演示用途。</li>
+      <li>用户应文明交流、如实描述书况，不得发布违法违规、虚假或侵权信息。</li>
+      <li>平台鼓励爱心值、爱心榜等公益激励，但<b>不具有任何实际货币或兑换价值</b>。</li>
+    </ul>
+
+    <h2>八、隐私与信息</h2>
+    <p>请不要在演示中填写真实联系方式；昵称与记录仅保存在本机演示数据中，作品提交后不作长期留存。学号仅本地保存，不上传。</p>
+
+    <button class="btn ghost" onclick="show('home')" style="margin-top:20px">返回首页</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>书涓 · 校园二手图书公益流转平台　|　AI青年行·2026高校好事计划参赛作品</div>
+  <div class="muted">纯演示项目，数据均为虚构，不涉及真实交易与支付 · 作品著作权归创作者所有 · <a href="#notice" onclick="show('notice');return false;">用户须知</a></div>
+</footer>
+
+<div id="authModal" class="auth-modal" style="display:none" role="dialog" aria-modal="true" aria-label="身份绑定引导">
+  <div class="auth-modal-inner card">
+    <h2>🔐 先绑定身份，开始做好事</h2>
+    <p class="muted">绑定学号后即可发布、接书、满足求购、下载笔记、找同学搭子。<b>学号仅保存在本机浏览器，不上传服务器、不对外公开。</b></p>
+    <label>学号 *<input id="modalStudentId" maxlength="20" placeholder="仅字母或数字，≤20 位"></label>
+    <label>昵称 *<input id="modalNickname" maxlength="20" placeholder="如：学长A"></label>
+    <p class="form-msg" id="modalAuthMsg"></p>
+    <div class="row" style="gap:10px">
+      <button class="btn ghost" onclick="closeAuthModal()">稍后再说</button>
+      <button class="btn primary" onclick="bindAuth(true)">确认绑定 🚀</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
