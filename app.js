@@ -601,3 +601,83 @@ if(!UID && !_authSkipped) openAuthModal();   // 未绑定且本次会话未跳�
 loadBooks();
 loadImpact();
 loadHeroStats();
+
+/* ---------- 留言墙（纯本地演示，localStorage，不上传、不接后端） ---------- */
+const WALL_KEY = 'shujuan.wall.v1';
+/* 初始示例：取自齐鲁工大在校生论坛真实求购/出书帖（昵称与时间保留原样） */
+const WALL_SEED = [
+  {nick:'芕梦',     text:'数一超越5+5 8元（一点没做），张宇基础30讲 5元。', time:'2026-11-19 19:27'},
+  {nick:'神秘同学890870933', text:'高价真诚收一本六级书（可以接受小涂抹，但不要全部涂抹）', time:'2026-11-18 17:34'},
+  {nick:'义气的大雁', text:'出刘晓燕英语六级书，共三本，有题目和精讲视频，价格可议', time:'2026-11-14 09:02'},
+  {nick:'笨笨的玫瑰', text:'有可以上门收教材的联系方式吗，按斤称的那种', time:'2026-11-21 18:13'},
+  {nick:'自由的小羊', text:'出书 5r一本 2号楼自取', time:'2026-11-16 18:24'},
+  {nick:'迅速的小懒虫', text:'出各科往年真题资料复习', time:'2026-11-11 00:01'}
+];
+function _wallLoad(){
+  try{ const s=JSON.parse(localStorage.getItem(WALL_KEY)); if(s && Array.isArray(s.list)) return s.list; }catch(e){}
+  const list = WALL_SEED.map((x,i)=>({id:'seed'+i, nick:x.nick, text:x.text, time:x.time, mine:false}));
+  _wallSave(list);
+  return list;
+}
+function _wallSave(list){ try{ localStorage.setItem(WALL_KEY, JSON.stringify({list:list})); }catch(e){} }
+function _wallNow(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+
+         ' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function loadWall(){
+  const el=$('#wallList'); if(!el) return;
+  const list=_wallLoad();
+  const cnt=$('#wallCount'); if(cnt) cnt.textContent='共 '+list.length+' 条留言';
+  el.innerHTML = list.slice().reverse().map(x=>`
+    <div class="wall-item${x.mine?' mine':''}">
+      <div class="wall-item-head">
+        <span class="wall-avatar">${esc(String(x.nick||'同学').slice(0,1))}</span>
+        <b class="wall-nick">${esc(x.nick)}</b>
+        ${x.mine?'<span class="wall-tag-me">本机</span>':''}
+        <time class="wall-time">${esc(x.time)}</time>
+      </div>
+      <p class="wall-text">${esc(x.text)}</p>
+    </div>`).join('');
+}
+function submitWall(e){
+  e.preventDefault();
+  const nickEl=$('#wallNick'), textEl=$('#wallText');
+  const nick=(nickEl.value||'').trim(), text=(textEl.value||'').trim();
+  if(!nick || !text){ toast('请填写昵称和内容'); return; }
+  const list=_wallLoad();
+  list.push({id:'w'+Date.now()+Math.random().toString(16).slice(2,6), nick:nick, text:text,
+             time:_wallNow(), mine:true, sync:'pending', tries:0});
+  _wallSave(list);
+  textEl.value='';
+  loadWall();
+  if(window.WallSync){ WallSync.syncNow(); }
+  toast(WallSync && WallSync.getBackend() ? '已贴上留言墙，正在后台同步…' : '已贴上留言墙（仅保存在本机）');
+}
+function clearWall(){
+  try{ localStorage.removeItem(WALL_KEY); }catch(e){}
+  loadWall();
+  toast('已重置为初始示例留言');
+}
+loadWall();   // 常量定义完成后再初始化（避免暂时性死区）
+
+/* ---------- 留言墙同步层接入（本地缓冲 + 断线重试 + 双向） ---------- */
+function toggleSyncCfg(){
+  const box=$('#syncCfgBox'); if(!box) return;
+  const show=box.style.display==='none';
+  box.style.display=show?'block':'none';
+  if(show && $('#backendUrl')) $('#backendUrl').value=WallSync.getBackend();
+}
+function saveBackend(){
+  const u=$('#backendUrl')?$('#backendUrl').value:'';
+  WallSync.setBackend(u);
+  toast(u?'已保存后端地址，正在同步…':'已回到纯本机模式');
+}
+if(window.WallSync){
+  WallSync.init({
+    wall:'shujuan', storageKey:WALL_KEY,
+    load:_wallLoad, save:_wallSave, esc:esc, render:loadWall,
+    toast:toast,
+    onStatus:function(s){ const el=$('#wallSyncStatus'); if(el) el.textContent=s; }
+  });
+}

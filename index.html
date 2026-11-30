@@ -21,6 +21,7 @@
     <a href="#auth" onclick="show('auth');return false;">身份绑定</a>
     <a href="#me" onclick="show('me');return false;">我的</a>
     <a href="#notice" onclick="show('notice');return false;">用户须知</a>
+    <a href="#wall" onclick="show('wall');return false;">留言墙</a>
   </nav>
   <button class="user-chip" onclick="show('me');return false;">👤 <span id="topUser">同学</span></button>
   <button class="menu-btn" id="menuBtn" aria-label="菜单" onclick="toggleMenu()">☰</button>
@@ -295,6 +296,53 @@
   </div>
 </section>
 
+<section id="wall" class="page">
+  <div class="wall-wrap">
+    <div class="wall-head card">
+      <h1>💬 书友留言墙</h1>
+      <p class="muted">说一句求书、出书或找书的心里话——留言即时贴在墙上，只保存在本机浏览器，刷新不丢。评委可自由试用。</p>
+      <p class="wall-disclaimer">⚠️ 演示功能：留言仅存于你当前浏览器，不会上传、其他人看不到；请勿填写真实联系方式。</p>
+    </div>
+
+    <form id="wallForm" class="card wall-form" onsubmit="submitWall(event)">
+      <div class="wall-form-row">
+        <label>昵称 *<input id="wallNick" maxlength="20" placeholder="如：想找线代的同学" required></label>
+        <label>内容 *<input id="wallText" maxlength="140" placeholder="一句话说出你的求书/出书/找书需求…" required></label>
+      </div>
+      <div class="wall-form-foot">
+        <span class="muted">昵称 + 内容，最多 140 字</span>
+        <button class="btn primary" type="submit">贴上留言墙</button>
+      </div>
+    </form>
+
+    <div class="wall-toolbar">
+      <span id="wallCount" class="muted">共 0 条留言</span>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="wallSyncStatus" class="wall-sync-status" title="留言先存本机，联网后自动同步">未配置后端 · 纯本机模式</span>
+        <button class="btn ghost btn-sm" onclick="toggleSyncCfg()">⚙ 配置</button>
+        <button class="btn ghost btn-sm" onclick="WallSync.syncNow()" title="立即把本机待同步留言上传并拉取最新">↻ 立即同步</button>
+        <button class="btn ghost btn-sm" onclick="clearWall()" title="清空本机的留言（恢复初始示例）">重置</button>
+      </span>
+    </div>
+
+    <div id="syncCfgBox" class="card" style="display:none;padding:16px 20px;margin-bottom:14px">
+      <label style="font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:6px">
+        后端地址（留空 = 纯本机演示；填入后自动双向同步）
+        <input id="backendUrl" type="url" placeholder="https://你的隧道地址 或 http://127.0.0.1:8787" style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      </label>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn primary btn-sm" onclick="saveBackend()">保存并立即同步</button>
+        <button class="btn ghost btn-sm" onclick="document.getElementById('backendUrl').value='';saveBackend()">清空（回到本机模式）</button>
+      </div>
+      <p class="muted" style="font-size:11.5px;margin-top:10px;line-height:1.7">
+        说明：留言始终先存本机，离线也能发；填入后端后，待同步留言会在联网时自动重试上传（指数退避），并定期拉取其它人的留言。本机没有后端时可留空，功能等同纯演示。
+      </p>
+    </div>
+
+    <div id="wallList" class="wall-list"></div>
+  </div>
+</section>
+
 <footer class="footer">
   <div>书涓 · 校园二手图书公益流转平台　|　AI青年行·2026高校好事计划参赛作品</div>
   <div class="muted">纯演示项目，数据均为虚构，不涉及真实交易与支付 · 作品著作权归创作者所有 · <a href="#notice" onclick="show('notice');return false;">用户须知</a></div>
@@ -315,6 +363,7 @@
 </div>
 
 <div id="toast" class="toast"></div>
+<script src="wall-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

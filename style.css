@@ -334,3 +334,34 @@ label textarea{resize:vertical}
   .buddy-card .buddy-actions .btn{flex:1;min-width:120px}
   .download-guide{padding:12px}
 }
+
+/* ---------- 书友留言墙（纯本地演示） ---------- */
+.wall-wrap{max-width:820px;margin:0 auto;padding:36px 20px 60px}
+.wall-head{padding:26px 28px;margin-bottom:18px}
+.wall-head h1{font-size:26px;margin-bottom:8px}
+.wall-disclaimer{margin-top:12px;font-size:12.5px;color:var(--amber-d);background:var(--amber-l);
+  border:1px solid #f0d9b5;border-radius:var(--r-sm);padding:9px 12px}
+.wall-form{padding:20px 24px;margin-bottom:14px}
+.wall-form-row{display:flex;gap:14px;flex-wrap:wrap}
+.wall-form-row label{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.wall-form-row input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-sm);
+  font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.wall-form-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-l)}
+.wall-form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.btn-sm{padding:8px 14px;font-size:12.5px}
+.wall-toolbar{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 14px;font-size:12.5px}
+.wall-list{display:grid;gap:12px}
+.wall-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:16px 20px;box-shadow:var(--sh-1);animation:wallIn .28s ease}
+@keyframes wallIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wall-item.mine{border-color:var(--green-mid);background:var(--green-soft)}
+.wall-item-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.wall-avatar{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
+.wall-nick{font-size:14px;color:var(--green-d)}
+.wall-tag-me{font-size:10.5px;font-weight:700;color:var(--green-d);background:var(--green-mid);
+  padding:1px 8px;border-radius:20px}
+.wall-time{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.wall-text{font-size:14px;color:var(--ink-2);line-height:1.7;word-break:break-word}
+.wall-sync-status{font-size:11.5px;font-weight:600;color:var(--green-d);background:var(--green-l);
+  padding:4px 10px;border-radius:20px;white-space:nowrap}
